@@ -1,0 +1,26 @@
+﻿@model List<Exam>
+@{ ViewData["Title"] = "Nhập điểm từ Excel"; }
+<a class="back" asp-controller="Results" asp-action="Edit"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg> Nhập điểm</a>
+<div class="page-head">
+    <div><h1>Nhập điểm từ Excel</h1><p>Chỉ thêm kết quả mới, không ghi đè điểm đang có.</p></div>
+</div>
+<section class="panel">
+    <form asp-action="Preview" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <h2>1. Chuẩn bị bảng điểm</h2>
+        <p>Tải mẫu và điền mã sinh viên, điểm Phần 1 (Nghe, Đọc, Viết) và Phần 2 (Nói) theo thang 10. Giữ nguyên tiêu đề và nhập giá trị trực tiếp, không dùng công thức. Với điểm bảo lưu, nhập từng sinh viên qua màn hình nhập điểm.</p>
+        <a asp-action="Template" class="btn btn-outline-secondary mb-4"><svg class="ico" aria-hidden="true"><use href="/icons.svg#download"/></svg> Tải tệp mẫu</a>
+        <h2>2. Chọn đợt và tệp Excel</h2>
+        <label class="form-label" for="examId">Đợt thi</label>
+        <select name="examId" id="examId" required class="form-select mb-3">
+            <option value="">Chọn đợt thi</option>
+            @foreach (var e in Model)
+            {
+                <option selected="@(e.Id == (int?)ViewBag.ExamId)" value="@e.Id">@e.Name · @e.Language · @e.ExamDate.ToString("dd/MM/yyyy")</option>
+            }
+        </select>
+        <label class="form-label" for="file">Tệp .xlsx · tối đa 2 MB và 500 dòng dữ liệu</label>
+        <input type="file" name="file" id="file" required accept=".xlsx" class="form-control mb-3" />
+        <button class="btn btn-primary">Xem trước <svg class="ico" aria-hidden="true"><use href="/icons.svg#right"/></svg></button>
+    </form>
+</section>

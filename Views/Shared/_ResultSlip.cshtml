@@ -1,0 +1,37 @@
+@model ExamResult
+@using baithi.Services.Features
+<section class="panel report mt-4">
+    <div class="page-head">
+        <div>
+            <h2>@Model.Student.FullName</h2>
+            <p>@Model.Student.Code · @Model.Student.ClassName</p>
+        </div>
+        <span class="outcome @(Model.Current ? "pass" : "fail")">@Model.State</span>
+    </div>
+    <p>@Model.Exam.Name · @Model.Exam.Language · Bậc @Model.Exam.Level · @Model.Exam.ExamDate.ToString("dd/MM/yyyy")</p>
+    <div class="skills score-view two-parts">
+        <div>Phần 1 · Nghe, Đọc, Viết<strong>@Model.Computer.ToString("0.##")</strong>
+            <small>@(Model.ComputerSourceId != null ? "Đã bảo lưu" : $"Ngưỡng {Model.Exam.ComputerMark} · {(Model.ComputerPassed ? "Đạt" : "Chưa đạt")}")</small>
+        </div>
+        <div>Phần 2 · Nói<strong>@Model.Speaking.ToString("0.##")</strong>
+            <small>@(Model.SpeakingSourceId != null ? "Đã bảo lưu" : $"Ngưỡng {Model.Exam.SpeakingMark} · {(Model.SpeakingPassed ? "Đạt" : "Chưa đạt")}")</small>
+        </div>
+    </div>
+    @if (Model.Passed)
+    {
+        <p>@(Model.Current ? "Kết quả có hiệu lực đến" : "Kết quả đã hết hiệu lực sau ngày") <b>@Model.Deadline?.ToString("dd/MM/yyyy")</b>.</p>
+        @if (Model.Student.ProgramType == "Advanced" || Model.Student.RequiredLevel > Model.Exam.Level)
+        {
+            <p class="text-danger">Kỳ thi này chưa đủ để xác nhận chuẩn tốt nghiệp. Yêu cầu riêng của chương trình là @Model.Student.Target.</p>
+        }
+    }
+    else if (Model.CanReserve)
+    {
+        <p>@(Model.ComputerPassed ? "Phần 1" : "Phần 2") @(Model.Deadline >= GradePolicy.Today ? "được bảo lưu đến" : "đã hết hạn bảo lưu sau") <b>@Model.Deadline?.ToString("dd/MM/yyyy")</b>.</p>
+    }
+    else if (Model.ComputerSourceId != null || Model.SpeakingSourceId != null)
+    {
+        <p>Phần dùng lại giữ thời hạn bảo lưu theo ngày thi gốc.</p>
+    }
+    <small>Phiếu tra cứu chỉ phản ánh kết quả kỳ thi đã chọn.</small>
+</section>

@@ -1,0 +1,142 @@
+﻿@model ResultsPage
+@{
+    ViewData["Title"] = "Kết quả thi";
+    var f = Model.Filter;
+    var back = Context.Request.Path + Context.Request.QueryString;
+    var from = Math.Max(1, Math.Min(f.Page - 2, Model.Pages - 4));
+    var to = Math.Min(Model.Pages, from + 4);
+    string Score(decimal n) => n.ToString("0.0#", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+}
+<div class="page-head">
+    <div>
+        <h1>Kết quả thi</h1>
+        <p>Quản lý kết quả thi chuẩn đầu ra ngoại ngữ</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-outline-secondary" asp-action="Export" asp-all-route-data="@f.Routes()"><svg class="ico" aria-hidden="true"><use href="/icons.svg#download"/></svg> Xuất Excel</a>
+        <a class="btn btn-primary" asp-action="Edit" asp-route-studentId="@f.StudentId" asp-route-examId="@f.ExamId"
+           asp-route-returnUrl="@(f.Active ? back : null)"><svg class="ico" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Nhập điểm</a>
+    </div>
+</div>
+
+<div class="metrics" aria-label="Tổng hợp theo bộ lọc">
+    <div class="metric blue"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#results"/></svg></span><div>Tổng lượt thi<strong>@Model.Total</strong></div></div>
+    <div class="metric green"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#check"/></svg></span><div>Lượt đạt<strong>@Model.Passed</strong></div></div>
+    <div class="metric red"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#fail"/></svg></span><div>Lượt chưa đạt<strong>@(Model.Total - Model.Passed)</strong></div></div>
+    <div class="metric purple"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#percent"/></svg></span><div>Tỷ lệ đạt<strong>@Model.PassRate</strong></div></div>
+</div>
+
+<section class="panel result-panel" aria-label="Danh sách kết quả thi">
+    @if (Model.Student != null)
+    {
+        <div class="history">
+            <strong>@Model.Student.FullName · @Model.Student.Code</strong>
+            <a asp-action="Index">Tất cả sinh viên <svg class="ico" aria-hidden="true"><use href="/icons.svg#close"/></svg></a>
+        </div>
+    }
+    <form method="get" asp-action="Index" class="filters" id="filters">
+        @if (f.StudentId != null) { <input type="hidden" name="studentId" value="@f.StudentId" /> }
+        <input type="hidden" name="sort" value="@f.Sort" />
+        <label class="search"><svg class="ico" aria-hidden="true"><use href="/icons.svg#search"/></svg>
+            <input type="search" class="form-control" name="q" value="@f.Q" placeholder="Tìm mã SV, họ tên, lớp..." aria-label="Tìm mã sinh viên, họ tên hoặc lớp" />
+        </label>
+        <select name="examId" class="form-select" aria-label="Đợt thi">
+            <option value="">Tất cả đợt thi</option>
+            @foreach (var exam in Model.Exams)
+            {
+                <option value="@exam.Id" selected="@(exam.Id == f.ExamId)">@exam.Name · @exam.Language</option>
+            }
+        </select>
+        <select name="language" class="form-select" aria-label="Ngoại ngữ">
+            <option value="">Tất cả ngoại ngữ</option>
+            @foreach (var lang in Model.Languages)
+            {
+                <option value="@lang" selected="@(lang == f.Language)">@lang</option>
+            }
+        </select>
+        <select name="status" class="form-select" aria-label="Kết quả">
+            <option value="">Tất cả kết quả</option>
+            <option value="pass" selected="@(f.Status == "pass")">Đạt còn hạn</option>
+            <option value="fail" selected="@(f.Status == "fail")">Chưa đạt</option>
+            <option value="reserve" selected="@(f.Status == "reserve")">Còn bảo lưu</option>
+            <option value="expired" selected="@(f.Status == "expired")">Hết hiệu lực</option>
+        </select>
+        <button class="btn btn-filter" type="submit"><svg class="ico" aria-hidden="true"><use href="/icons.svg#filter"/></svg> Lọc</button>
+        @if (f.Active || f.Sort != null) { <a asp-action="Index" class="icon-btn" aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ico" aria-hidden="true"><use href="/icons.svg#reset"/></svg></a> }
+    </form>
+    @if (Model.Total == 0)
+    {
+        <div class="empty">
+            <svg class="ico" aria-hidden="true"><use href="/icons.svg#search"/></svg>
+            <h2>@(f.Active ? "Không tìm thấy kết quả phù hợp" : "Chưa có kết quả thi")</h2>
+            @if (f.Active) { <a asp-action="Index">Xóa bộ lọc</a> }
+            else { <a asp-action="Edit">Nhập điểm đầu tiên</a> }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table result-table">
+                <thead>
+                    <tr>
+                        <th><a asp-action="Index" asp-all-route-data="@f.Routes(sort: f.Sort == "code" ? "newest" : "code")" title="Sắp xếp theo mã sinh viên">Sinh viên <svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg></a></th>
+                        <th><a asp-action="Index" asp-all-route-data="@f.Routes(sort: f.Sort == "oldest" ? "newest" : "oldest")" title="Sắp xếp theo ngày thi">Đợt thi <svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg></a></th>
+                        <th><a asp-action="Index" asp-all-route-data="@f.Routes(sort: f.Sort == "high" ? "low" : "high")" title="Sắp xếp điểm Nghe, Đọc, Viết">Phần 1 <svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg></a></th><th title="Nói">Phần 2</th>
+                        <th>Thời hạn</th>
+                        <th>Kết quả</th><th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    var words = r.Student.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    var initials = string.Concat(words.TakeLast(2).Select(x => char.ToUpperInvariant(x[0])));
+                    <tr>
+                        <td>
+                            <a class="student" asp-action="Details" asp-route-id="@r.Id" asp-route-returnUrl="@back">
+                                <span class="avatar color-@(r.StudentId % 6)">@initials</span>
+                                <span><b>@r.Student.FullName</b><small>@r.Student.Code</small></span>
+                            </a>
+                        </td>
+                        <td><span title="@r.Exam.ExamDate.ToString("dd/MM/yyyy")">@r.Exam.Name</span><small>@r.Exam.Language · Bậc @r.Exam.Level</small></td>
+                        <td>@Score(r.Computer)@(r.ComputerSourceId != null ? " *" : "")</td>
+                        <td>@Score(r.Speaking)@(r.SpeakingSourceId != null ? " *" : "")</td>
+                        <td>@(r.Deadline?.ToString("dd/MM/yyyy") ?? "—")<small>@(r.CanReserve ? "Bảo lưu P" + (r.ComputerPassed ? "1" : "2") : "")</small></td>
+                        <td><span class="outcome @(r.Current ? "pass" : "fail")">@r.State</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="icon-btn edit" asp-action="Edit" asp-route-id="@r.Id" asp-route-returnUrl="@back" aria-label="Sửa điểm @r.Student.FullName" title="Sửa điểm"><svg class="ico" aria-hidden="true"><use href="/icons.svg#edit"/></svg></a>
+                                <form method="post" asp-action="Delete" asp-route-id="@r.Id" data-confirm="Xóa điểm của @r.Student.FullName trong @r.Exam.Name (@r.Exam.Language)?">
+                                    <input type="hidden" name="version" value="@r.Version" />
+                                    <input type="hidden" name="returnUrl" value="@back" />
+                                    <button class="icon-btn remove" aria-label="Xóa điểm @r.Student.FullName" title="Xóa điểm"><svg class="ico" aria-hidden="true"><use href="/icons.svg#trash"/></svg></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="pager">
+        <div>Hiển thị <b>@Model.Start–@Model.End</b> / @Model.Total kết quả</div>
+        <div class="limit">
+            <select class="form-select" name="pageSize" form="filters" aria-label="Số dòng mỗi trang">
+                @foreach (var n in new[] { 10, 20, 50 })
+                {
+                    <option selected="@(f.PageSize == n)" value="@n">@n dòng</option>
+                }
+            </select>
+        </div>
+        <nav aria-label="Chuyển trang">
+            <a class="@(f.Page == 1 ? "off" : "")" asp-all-route-data="@f.Routes(f.Page - 1)" asp-action="Index" aria-label="Trang trước"><svg class="ico" aria-hidden="true"><use href="/icons.svg#left"/></svg></a>
+            @for (int j = from; j <= to; j++)
+            {
+                <a class="@(j == f.Page ? "current" : "")" asp-action="Index" asp-all-route-data="@f.Routes(j)">@j</a>
+            }
+            <a class="@(f.Page == Model.Pages ? "off" : "")" asp-action="Index" asp-all-route-data="@f.Routes(f.Page + 1)" aria-label="Trang sau"><svg class="ico" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+        </nav>
+    </div>
+</section>
+<p class="small text-muted mt-3">Phần 1 gồm Nghe, Đọc, Viết. Phần 2 là Nói. Dấu * chỉ điểm bảo lưu. Thống kê lượt đạt tính theo kết quả tại ngày thi, gồm cả lượt đã hết hiệu lực.</p>

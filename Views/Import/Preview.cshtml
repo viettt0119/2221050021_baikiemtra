@@ -1,0 +1,30 @@
+﻿@model ImportPreview
+@{ ViewData["Title"] = "Xem trước bảng điểm"; }
+<a class="back" asp-action="Index" asp-route-examId="@Model.Exam.Id"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg> Chọn lại tệp</a>
+<div class="page-head">
+    <div><h1>@Model.Exam.Name · @Model.Exam.Language</h1>
+        <p>@Model.Rows.Count kết quả · @Model.Rows.Count(x => x.Passed) đạt · @Model.Rows.Count(x => !x.Passed) chưa đạt</p>
+    </div>
+    <form method="post" asp-action="Confirm">
+        <input type="hidden" name="token" value="@Model.Token" />
+        <button class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="/icons.svg#check"/></svg> Xác nhận nhập @Model.Rows.Count dòng</button>
+    </form>
+</div>
+<section class="panel">
+    <p>Đây là bản xem trước. Kiểm tra họ tên và điểm trước khi xác nhận trong vòng 10 phút.</p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Mã sinh viên</th><th>Họ và tên</th><th>Phần 1</th><th>Phần 2</th><th>Kết quả</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@r.Student.Code</td><td>@r.Student.FullName</td>
+                    <td>@r.Computer</td><td>@r.Speaking</td>
+                    <td><span class="outcome @(r.Passed ? "pass" : "fail")">@(r.Passed ? "Đạt" : "Chưa đạt")</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

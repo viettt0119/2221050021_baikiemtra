@@ -1,8 +1,55 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+﻿@model Report
+@{ ViewData["Title"] = "Thống kê"; }
+<div class="page-head">
+    <div><h1>Thống kê</h1><p>Tình hình dự thi và đạt chuẩn ngoại ngữ của sinh viên</p></div>
+    <button type="button" class="btn btn-outline-secondary print"><svg class="ico" aria-hidden="true"><use href="/icons.svg#print"/></svg> In báo cáo</button>
 </div>
+<div class="metrics">
+    <div class="metric blue"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#students"/></svg></span><div>Sinh viên<strong>@Model.Students</strong></div></div>
+    <div class="metric green"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#check"/></svg></span><div>Đã đạt chuẩn<strong>@Model.Passed</strong></div></div>
+    <div class="metric red"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#fail"/></svg></span><div>Chưa đủ chuẩn<strong>@(Model.Students - Model.Passed - Model.Missing)</strong></div></div>
+    <div class="metric purple"><span><svg class="ico" aria-hidden="true"><use href="/icons.svg#calendar"/></svg></span><div>Chưa có điểm<strong>@Model.Missing</strong></div></div>
+</div>
+<section class="panel">
+    <div class="page-head">
+        <div>
+            <h2>Kết quả theo đợt thi</h2>
+            <p>@Model.Attended sinh viên · @Model.Attempts lượt thi</p>
+        </div>
+        <a asp-controller="Results" asp-action="Index">Xem bảng điểm <svg class="ico" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+    </div>
+    @if (Model.Exams.Count == 0)
+    {
+        <p>Chưa có đợt thi. <a asp-controller="Exams" asp-action="Edit">Tạo đợt thi</a></p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Đợt thi</th><th>Ngày thi</th><th>Lượt thi</th><th>Đạt</th><th>Chưa đạt</th><th>Còn bảo lưu</th><th>Tỷ lệ đạt</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Exams)
+                    {
+                        var percent = item.Count == 0 ? 0 : Math.Round(100m * item.Passed / item.Count, 1);
+                        <tr>
+                            <td><a asp-controller="Results" asp-action="Index" asp-route-examId="@item.Exam.Id">@item.Exam.Name</a><small>@item.Exam.Language</small></td>
+                            <td>@item.Exam.ExamDate.ToString("dd/MM/yyyy")</td>
+                            <td>@item.Count</td>
+                            <td>@item.Passed</td>
+                            <td>@(item.Count - item.Passed)</td>
+                            <td>@item.Reserved</td>
+                            <td>
+                                @if (item.Count > 0)
+                                {
+                                    <span class="bar"><span style="width:@(percent.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span></span>@(percent.ToString("0.#"))<text>%</text>
+                                }
+                                else { <text>—</text> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <p class="mt-4 mb-0 text-muted">Các ô tổng hợp tính theo từng sinh viên, xét kết quả còn hiệu lực đủ bậc hoặc minh chứng phù hợp. Có @Model.Exempt hồ sơ đủ điều kiện miễn kiểm tra. Bảng theo đợt tính lượt đạt tại ngày thi.</p>
+</section>

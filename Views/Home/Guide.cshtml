@@ -1,0 +1,15 @@
+﻿@{ ViewData["Title"] = "Hướng dẫn sử dụng"; }
+<div class="page-head"><div><h1>Hướng dẫn sử dụng</h1><p>Quy định 1164/QĐ-MĐC ngày 02/12/2021 · Điều 2, 5, 6 và Phụ lục 2, 3</p></div></div>
+<section class="panel guide">
+    <h2>Tra cứu không cần đăng nhập</h2>
+    <p>Trên <a asp-controller="Lookup" asp-action="Index">cổng sinh viên</a>, nhập đúng mã sinh viên, chọn kỳ thi và bấm Tra cứu. Kết quả chỉ phản ánh kỳ thi đã chọn.</p>
+    <h2>Hồ sơ và chuẩn yêu cầu</h2>
+    <p>Trong <a asp-controller="Students" asp-action="Index">Sinh viên</a>, nhập chương trình và năm tốt nghiệp. Hệ tiêu chuẩn đến năm 2023 cần bậc 2, từ 2024 cần bậc 3. Chất lượng cao cần bậc 4. Chương trình tiên tiến cần IELTS từ 5.5, TOEIC L&amp;R từ 660, TOEFL ITP từ 550, TOEFL iBT từ 65 hoặc tương đương được công nhận.</p>
+    <p>Chỉ ghi minh chứng đã được đối chiếu. Chứng chỉ đủ mức theo Phụ lục 2, 3 phải còn hạn vào ngày xét. Hồ sơ bằng đại học hoặc cao đẳng ngành Ngôn ngữ Anh và sinh viên nước ngoài đang học tại trường thuộc diện xét miễn. Chương trình tiên tiến vẫn phải đáp ứng yêu cầu chứng chỉ riêng.</p>
+    <h2>Hai phần thi và bảo lưu</h2>
+    <p>Trong <a asp-controller="Exams" asp-action="Index">Đợt thi</a>, đặt bậc và ngưỡng từng phần theo quyết định của Hội đồng. Phần 1 kiểm tra Nghe, Đọc, Viết trên máy. Phần 2 kiểm tra Nói trực tiếp. Ứng dụng nhập điểm tổng từng phần theo thang 10.</p>
+    <p>Chọn <a asp-controller="Results" asp-action="Edit">Nhập điểm</a>, chọn sinh viên và kỳ thi. Cần đạt cả hai phần. Nếu chỉ đạt một phần, chọn lại phần đó trong lần thi sau cùng bậc và ngoại ngữ, không quá 12 tháng từ lần thi gốc. Kết quả đạt có hiệu lực trong 24 tháng kể từ ngày thi.</p>
+    <p>Để nhập hàng loạt, tải mẫu tại <a asp-controller="Import" asp-action="Index">Nhập từ Excel</a>, điền mã và hai điểm, xem trước rồi xác nhận. Sửa điểm hoặc áp dụng bảo lưu trên từng phiếu riêng.</p>
+    <h2>Báo cáo</h2>
+    <p>Chọn tên sinh viên trên bảng kết quả để in phiếu. Xuất Excel lấy đủ các trang theo bộ lọc. Thống kê theo đợt phản ánh kết quả lúc thi. Thống kê sinh viên xét hiệu lực tại ngày hiện tại.</p>
+</section>

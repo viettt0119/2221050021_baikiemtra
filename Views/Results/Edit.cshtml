@@ -1,0 +1,118 @@
+﻿@model ResultForm
+@{
+    var edit = Model.Id != 0;
+    ViewData["Title"] = edit ? "Sửa điểm thi" : "Nhập điểm thi";
+    var ready = Model.Students.Count != 0 && Model.Exams.Count != 0;
+    var student = Model.Students.FirstOrDefault(s => s.Id == Model.StudentId);
+    var exam = Model.Exams.FirstOrDefault(e => e.Id == Model.ExamId);
+}
+<a class="back" href="@ViewBag.ReturnUrl"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg> Kết quả thi</a>
+<div class="page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>Mỗi sinh viên có một kết quả trong từng đợt thi.</p>
+    </div>
+    @if (!edit && ready)
+    {
+        <a class="btn btn-outline-secondary" asp-controller="Import" asp-action="Index" asp-route-examId="@Model.ExamId"><svg class="ico" aria-hidden="true"><use href="/icons.svg#results"/></svg> Nhập từ Excel</a>
+    }
+</div>
+@if (!ready)
+{
+    <section class="panel">
+        @if (Model.Students.Count == 0)
+        {
+            <p>Cần có sinh viên trước khi nhập điểm. <a asp-controller="Students" asp-action="Edit">Thêm sinh viên</a></p>
+        }
+        @if (Model.Exams.Count == 0)
+        {
+            <p>Chưa có đợt thi nào đã diễn ra. <a asp-controller="Exams" asp-action="Edit">Thêm đợt thi</a></p>
+        }
+    </section>
+}
+else
+{
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id" id="grade-form" class="grade-layout">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="Version" type="hidden" />
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+        <div class="panel">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <h2>Thông tin dự thi</h2>
+            <div class="mb-3">
+                <label asp-for="StudentId" class="form-label">Sinh viên</label>
+                @if (edit)
+                {
+                    <input asp-for="StudentId" type="hidden" />
+                    <div class="readonly">@student?.Code · @student?.FullName · @student?.ClassName</div>
+                }
+                else
+                {
+                    <input type="search" id="student-search" class="form-control mb-2" placeholder="Tìm nhanh theo mã, họ tên hoặc lớp" aria-label="Tìm sinh viên" />
+                    <select asp-for="StudentId" class="form-select" required>
+                        <option value="">Chọn sinh viên</option>
+                        @foreach (var s in Model.Students)
+                        {
+                            <option value="@s.Id" data-key="@s.SearchKey">@s.Code · @s.FullName · @s.ClassName</option>
+                        }
+                    </select>
+                    <small id="student-count" role="status"></small>
+                }
+                <span asp-validation-for="StudentId" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="ExamId" class="form-label">Đợt thi</label>
+                @if (edit) { <input name="ExamId" type="hidden" value="@Model.ExamId" /> }
+                <select asp-for="ExamId" class="form-select" required disabled="@edit">
+                    <option value="">Chọn đợt đã diễn ra</option>
+                    @foreach (var e in Model.Exams)
+                    {
+                        <option value="@e.Id" data-date="@e.ExamDate.ToString("yyyy-MM-dd")" data-level="@e.Level" data-lang="@baithi.Data.TextKey.Fold(e.Language)" data-mark="@e.ComputerMark.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-min="@e.SpeakingMark.ToString(System.Globalization.CultureInfo.InvariantCulture)">@e.Name · @e.Language · Bậc @e.Level · @e.ExamDate.ToString("dd/MM/yyyy")</option>
+                    }
+                </select>
+                <span asp-validation-for="ExamId" class="text-danger"></span>
+            </div>
+            <h2>Điểm hai phần thi</h2>
+            <p class="muted">Thang 10, tối đa 2 chữ số thập phân. Chọn bảo lưu nếu có phần đạt còn hạn.</p>
+            <div class="skills two-parts">
+                <div>
+                    <label asp-for="Computer" class="form-label"></label>
+                    <select asp-for="ComputerSourceId" class="form-select mb-2" aria-label="Nguồn điểm phần 1">
+                        <option value="">Thi mới</option>
+                        @foreach (var r in Model.Sources.Where(r => r.ComputerPassed && r.ComputerSourceId == null))
+                        {
+                            <option value="@r.Id" data-student="@r.StudentId" data-date="@r.Exam.ExamDate.ToString("yyyy-MM-dd")" data-end="@r.Exam.ExamDate.AddMonths(12).ToString("yyyy-MM-dd")" data-level="@r.Exam.Level" data-lang="@baithi.Data.TextKey.Fold(r.Exam.Language)" data-score="@r.Computer.ToString(System.Globalization.CultureInfo.InvariantCulture)">Bảo lưu · @r.Exam.Name · @r.Computer</option>
+                        }
+                    </select>
+                    <input asp-for="Computer" type="number" min="0" max="10" step="0.01" placeholder="0–10" class="form-control" inputmode="decimal" />
+                    <span asp-validation-for="Computer" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Speaking" class="form-label"></label>
+                    <select asp-for="SpeakingSourceId" class="form-select mb-2" aria-label="Nguồn điểm phần 2">
+                        <option value="">Thi mới</option>
+                        @foreach (var r in Model.Sources.Where(r => r.SpeakingPassed && r.SpeakingSourceId == null))
+                        {
+                            <option value="@r.Id" data-student="@r.StudentId" data-date="@r.Exam.ExamDate.ToString("yyyy-MM-dd")" data-end="@r.Exam.ExamDate.AddMonths(12).ToString("yyyy-MM-dd")" data-level="@r.Exam.Level" data-lang="@baithi.Data.TextKey.Fold(r.Exam.Language)" data-score="@r.Speaking.ToString(System.Globalization.CultureInfo.InvariantCulture)">Bảo lưu · @r.Exam.Name · @r.Speaking</option>
+                        }
+                    </select>
+                    <input asp-for="Speaking" type="number" min="0" max="10" step="0.01" placeholder="0–10" class="form-control" inputmode="decimal" />
+                    <span asp-validation-for="Speaking" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="actions form-end">
+                <a href="@ViewBag.ReturnUrl" class="btn btn-outline-secondary">Hủy</a>
+                <button class="btn btn-primary" type="submit"><svg class="ico" aria-hidden="true"><use href="/icons.svg#save"/></svg> Lưu kết quả</button>
+            </div>
+        </div>
+        <aside class="panel preview">
+            <h2>Kết quả dự kiến</h2>
+            <div class="average" aria-live="polite">
+                Số phần đạt<strong id="mean">—</strong>
+                <span id="verdict">Chưa đủ điểm</span>
+            </div>
+            <p id="threshold">Chọn đợt thi để xem ngưỡng đạt.</p>
+            <small>Cần đạt cả hai phần. Bảo lưu tối đa 12 tháng từ ngày thi gốc, cùng ngoại ngữ và bậc.</small>
+        </aside>
+    </form>
+}

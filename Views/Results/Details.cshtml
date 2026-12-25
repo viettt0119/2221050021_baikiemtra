@@ -1,0 +1,20 @@
+﻿@model ExamResult
+@{
+    ViewData["Title"] = "Phiếu kết quả thi";
+    var back = Context.Request.Query["returnUrl"].ToString();
+    if (!Url.IsLocalUrl(back)) back = Url.Action("Index");
+}
+<a class="back" href="@back"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg> Kết quả thi</a>
+<div class="page-head">
+    <div><h1>Phiếu kết quả thi</h1><p>Chuẩn đầu ra ngoại ngữ · Trường Đại học Mỏ - Địa chất</p></div>
+    <div class="actions">
+        <button type="button" class="btn btn-outline-secondary print"><svg class="ico" aria-hidden="true"><use href="/icons.svg#print"/></svg> In phiếu</button>
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@Context.Request.Path"><svg class="ico" aria-hidden="true"><use href="/icons.svg#edit"/></svg> Sửa điểm</a>
+    </div>
+</div>
+<partial name="_ResultSlip" model="Model" />
+<a class="back history-link" asp-action="Index" asp-route-studentId="@Model.StudentId">Xem lịch sử thi <svg class="ico" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+@if ((Model.ComputerSourceId ?? Model.SpeakingSourceId) is int sourceId)
+{
+    <a asp-action="Details" asp-route-id="@sourceId">Xem kết quả gốc đã bảo lưu</a>
+}

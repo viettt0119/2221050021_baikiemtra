@@ -1,0 +1,81 @@
+﻿@model Student
+
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Thêm sinh viên" : "Sửa sinh viên";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="text-muted mb-0">Nhập đầy đủ thông tin sinh viên.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="Version" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Code" class="form-label">Mã sinh viên</label>
+            <input asp-for="Code" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Code" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">Họ và tên</label>
+            <input asp-for="FullName" class="form-control" autocomplete="name" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ClassName" class="form-label">Lớp</label>
+            <input asp-for="ClassName" class="form-control" />
+            <span asp-validation-for="ClassName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="BirthDate" class="form-label">Ngày sinh</label>
+            <input asp-for="BirthDate" type="date" value="@(Model.BirthDate == default ? "" : Model.BirthDate.ToString("yyyy-MM-dd"))" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+            <span asp-validation-for="BirthDate" class="text-danger"></span>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col">
+                <label asp-for="GraduationYear" class="form-label">Năm tốt nghiệp dự kiến</label>
+                <input asp-for="GraduationYear" type="number" class="form-control" required />
+            </div>
+            <div class="col">
+                <label asp-for="ProgramType" class="form-label">Chương trình</label>
+                <select asp-for="ProgramType" class="form-select">
+                    <option value="Regular">Chính quy tiêu chuẩn</option>
+                    <option value="Quality">Chất lượng cao</option>
+                    <option value="Advanced">Tiên tiến</option>
+                </select>
+            </div>
+        </div>
+        <details class="mb-3" open="@(Model.EvidenceType != null)">
+            <summary class="form-label">Minh chứng miễn kiểm tra (nếu có)</summary>
+            <p>Chỉ ghi hồ sơ đã được đối chiếu. Chứng chỉ phải còn hiệu lực tại ngày xét.</p>
+            <label asp-for="EvidenceType" class="form-label">Loại minh chứng</label>
+            <select asp-for="EvidenceType" class="form-select mb-2">
+                <option value="">Không có</option>
+                @foreach (var pair in baithi.Services.Features.GradePolicy.EvidenceNames)
+                {
+                    <option value="@pair.Key">@pair.Value</option>
+                }
+            </select>
+            <label asp-for="EvidenceRef" class="form-label">Số hiệu hồ sơ</label>
+            <input asp-for="EvidenceRef" class="form-control mb-2" />
+            <label asp-for="EvidenceScore" class="form-label">Điểm hoặc cấp chứng chỉ</label>
+            <input asp-for="EvidenceScore" class="form-control mb-2" />
+            <label asp-for="ValidUntil" class="form-label">Ngày hết hạn chứng chỉ</label>
+            <input asp-for="ValidUntil" type="date" class="form-control mb-2" />
+        </details>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 210" fill="none" stroke="#84bdff" stroke-width="1">
+  <defs>
+    <pattern id="windows" width="12" height="13" patternUnits="userSpaceOnUse">
+      <path d="M0 1h12M2 4h7v7H2zM5 4v7"/>
+    </pattern>
+    <pattern id="columns" width="8" height="14" patternUnits="userSpaceOnUse">
+      <path d="M1 0v14M4 0v14"/>
+    </pattern>
+  </defs>
+  <g opacity=".56">
+    <path d="M-10 102 46 62l10 4 27-21 28 23 15-8 54 36 55-48 38 26M0 124l37-38 26 7 20-48-5 29 12 7 14-18m88 51 43-66-9 37 14 14 12-21 22 14"/>
+    <path d="M19 45h52m-44-6h11a12 12 0 0 1 21 1h15M177 35h31m-47-6h10a12 12 0 0 1 23 0h23"/>
+  </g>
+  <g fill="#123268">
+    <path d="M12 162v-57h89v57zm150 0v-57h84v57zM51 162V86h149v76"/>
+    <path d="M12 162v-57h89v57zm150 0v-57h84v57zM51 162V86h149v76" fill="url(#windows)"/>
+    <path d="M85 162V76h89v86zM96 163V66h67v97z"/>
+    <path d="M90 69v-6l39-16 40 16v6zM96 64l33-13 34 13zM129 47V15l17 4v10l-17-4"/>
+    <path d="M98 73h63v64H98z" fill="url(#columns)"/>
+    <path d="M93 136h73v5H93zm10 5v19m6-19v19m41-19v19m6-19v19m-42 0v-15h31v15m-16 0v-15M0 163h260"/>
+    <path d="M97 163h66l5 5H92zm-8 9h81M0 178h260M74 185h109"/>
+    <circle cx="129" cy="92" r="13"/><circle cx="129" cy="92" r="10"/>
+    <path d="M129 85v7l5 3"/>
+    <path d="M9 157c-14-5-9-13-5-17-5-13 15-20 17-4 12 0 13 16 3 21zM222 157c-14 0-12-17-3-18-3-17 20-19 21-4 12 0 13 19 1 22z"/>
+  </g>
+</svg>
